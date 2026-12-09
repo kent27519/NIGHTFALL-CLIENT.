@@ -3,16 +3,19 @@ name: Build NIGHTFALL
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v5
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -22,12 +25,15 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
+      - name: Extract NIGHTFALL source
+        run: unzip -o NIGHTFALL-1.21.4-source-project.zip -d nightfall-source
+
       - name: Build mod
-        run: gradle build
+        run: gradle -p nightfall-source build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: NIGHTFALL-Client-1.21.4
-          path: build/libs/*-1.2.0.jar
+          name: NIGHTFALL-1.21.4
+          path: nightfall-source/build/libs/*.jar
           
